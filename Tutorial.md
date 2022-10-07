@@ -101,7 +101,7 @@ mkdir -p $PWD/fastq/ERR188021
 singularity exec $PWD/image/sra-tools_3.0.0.sif fasterq-dump -e 8 -O $PWD/fastq/ERR188021 ERR188021
 ```
 
-Create shell script name as $PWD/run_STAR.sh
+Create a shell script named $PWD/run_STAR.sh and write the following command.
 ```
 #!/bin/bash
 set -euxo pipefail 
@@ -130,7 +130,6 @@ SAMPLE=$1
   $PWD/bam/${SAMPLE}/${SAMPLE}.Aligned.sortedByCoord.out.bam
 
 # Remove temporary files
-#rm -r $PWD/fastq/
 rm $PWD/bam/${SAMPLE}/${SAMPLE}.Aligned.out.bam
 ```
 
@@ -144,7 +143,7 @@ singularity exec $PWD/image/star_2.7.5c.sif bash $PWD/run_STAR.sh ERR188021
 
 This step gets intron retention associated variant.
 
-Create shell script name as $PWD/run_iravnet.sh
+Create a shell script named $PWD/run_iravnet.sh and write the following command.
 ```
 #!/bin/bash
 set -euxo pipefail 
@@ -158,25 +157,23 @@ iravnet get $PWD/bam/${SAMPLE}/${SAMPLE}.Aligned.sortedByCoord.out.bam \
   $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.tmp1 $PWD/reference/GRCh38.d1.vd1.fa
 
 bcftools norm $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.tmp1 \
-  -f $PWD/reference/GRCh38.d1.vd1.fa > $PWD/database/${SAMPLE}/${SAMPLE}.iravnet.vcf.tmp2
+  -f $PWD/reference/GRCh38.d1.vd1.fa > $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.tmp2
 
 # iravnet annotate
-iravnet annotate $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.tmp2 /
-  $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf /
-  --gnomad_exome $PWD/database/gnomad.exomes.r2.1.1.sites.liftover_grch38.vcf.bgz /
-  --gnomad_genome $PWD/database/gnomad.genomes.r3.0.sites.vcf.bgz /
+iravnet annotate $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.tmp2 \
+  $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf \
+  --gnomad_exome $PWD/database/gnomad.exomes.r2.1.1.sites.liftover_grch38.vcf.bgz \
+  --gnomad_genome $PWD/database/gnomad.genomes.r3.0.sites.vcf.bgz \
   --clinvar $PWD/database/clinvar_20200113.vcf.gz
 
 bgzip -c $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf > $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.gz
 tabix -f -p vcf $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.gz
-bcftools filter -e "INFO/GNOMAD_GENOME[0] > 0.01 | INFO/GNOMAD_EXOME[0] > 0.01 \
-  | IR_MT / (SJ_WT + IR_MT) < 0.1 | IR_MT_MOH < 25" $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.gz \
-  > $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.vcf
+bcftools filter -e "INFO/GNOMAD_GENOME[0] > 0.01 | INFO/GNOMAD_EXOME[0] > 0.01 | IR_MT / (SJ_WT + IR_MT) < 0.1 \
+  | IR_MT_MOH < 25" $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.gz > $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.vcf
 
 # iravnet filt_bam
 iravnet filt_bam $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.vcf \
-  $PWD/bam/${SAMPLE}/${SAMPLE}.Aligned.sortedByCoord.out.bam \
-  $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.bam
+  $PWD/bam/${SAMPLE}/${SAMPLE}.Aligned.sortedByCoord.out.bam $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.bam
 
 # samtools index
 samtools index $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.bam
@@ -191,7 +188,7 @@ rm -rf $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.tmp2
 rm -rf $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf
 ```
 
-Next, alignment with STAR and sorting with samtools.
+Next, run the script file created above.
 ```
 singularity exec $PWD/image/iravnet_0.1.0b15.sif bash $PWD/run_iravnet.sh ERR188021
 ```
