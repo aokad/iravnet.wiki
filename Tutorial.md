@@ -23,8 +23,8 @@ singularity pull $PWD/image/iravnet_0.1.0b15.sif docker://friend1ws/iravnet:0.1.
 
 Use the following command to download the reference.
 
- - GRCh38.d1.vd1.fa.tar.gz
-    md5: 3ffbcfe2d05d43206f57f81ebb251dc9
+ - GRCh38.d1.vd1.fa.tar.gz  
+    md5: 3ffbcfe2d05d43206f57f81ebb251dc9  
     file size: 875.3 MB
 
  - star-2.7.5c_GRCh38.d1.vd1_gencode.v36.tgz  
