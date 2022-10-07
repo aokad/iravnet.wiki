@@ -179,7 +179,7 @@ After successful execution, you will be able to find the result file names as `$
 
 ## [Appendix] Download gnomAD data files
 
-You can also download the gnomAD data files to local storage and run `iravnet annot`.
+You can also download the gnomAD data files to local storage and run `iravnet annotate`.
 
 Use the following command to download gnomAD data files.
 
