@@ -51,27 +51,6 @@ tar -xvf $PWD/reference/GRCh38.d1.vd1_GATK_indices.tar.gz -C $PWD/reference/
 rm $PWD/reference/GRCh38.d1.vd1_GATK_indices.tar.gz
 ```
 
-### Download gnomAD data files
-
-Use the following command to download gnomAD data files.
-
- - gnomad.exomes.r2.1.1.sites.liftover_grch38.vcf.bgz  
-    md5: cff8d0cfed50adc9211d1feaed2d4ca7  
-    file size: 86 GiB
- - gnomad.genomes.r3.0.sites.vcf.bgz  
-    md5: f3501102192975da34b5d2c32f7c0791  
-    file size: 236 GiB
-
-```
-mkdir $PWD/database
-
-wget https://gnomad-public-us-east-1.s3.amazonaws.com/release/2.1.1/liftover_grch38/vcf/exomes/gnomad.exomes.r2.1.1.sites.liftover_grch38.vcf.bgz -P $PWD/database/
-wget https://gnomad-public-us-east-1.s3.amazonaws.com/release/2.1.1/liftover_grch38/vcf/exomes/gnomad.exomes.r2.1.1.sites.liftover_grch38.vcf.bgz.tbi -P $PWD/database/
-
-wget https://gnomad-public-us-east-1.s3.amazonaws.com/release/3.0/vcf/genomes/gnomad.genomes.r3.0.sites.vcf.bgz -P $PWD/database/
-wget https://gnomad-public-us-east-1.s3.amazonaws.com/release/3.0/vcf/genomes/gnomad.genomes.r3.0.sites.vcf.bgz.tbi -P $PWD/database/
-```
-
 ### Download ClinVar data files
 
 Use the following command to download ClinVar data files.
@@ -162,8 +141,8 @@ bcftools norm $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.tmp1 \
 # iravnet annotate
 iravnet annotate $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.tmp2 \
   $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf \
-  --gnomad_exome $PWD/database/gnomad.exomes.r2.1.1.sites.liftover_grch38.vcf.bgz \
-  --gnomad_genome $PWD/database/gnomad.genomes.r3.0.sites.vcf.bgz \
+  --gnomad_exome https://storage.googleapis.com/gcp-public-data--gnomad/release/2.1.1/liftover_grch38/vcf/exomes/gnomad.exomes.r2.1.1.sites.liftover_grch38.vcf.bgz \
+  --gnomad_genome https://storage.googleapis.com/gcp-public-data--gnomad/release/3.0/vcf/genomes/gnomad.genomes.r3.0.sites.vcf.bgz \
   --clinvar $PWD/database/clinvar_20200113.vcf.gz
 
 bgzip -c $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf > $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.gz
@@ -196,3 +175,34 @@ singularity exec $PWD/image/iravnet_0.1.0b15.sif bash $PWD/run_iravnet.sh ERR188
 ```
 
 After successful execution, you will be able to find the result file names as `$PWD/iravnet/ERR188021/ERR188021.iravnet.filt.vcf.gz`.
+
+
+### [Appendix] Download gnomAD data files
+
+Use the following command to download gnomAD data files.
+
+ - gnomad.exomes.r2.1.1.sites.liftover_grch38.vcf.bgz  
+    md5: cff8d0cfed50adc9211d1feaed2d4ca7  
+    file size: 86 GiB
+ - gnomad.genomes.r3.0.sites.vcf.bgz  
+    md5: f3501102192975da34b5d2c32f7c0791  
+    file size: 236 GiB
+
+```
+mkdir $PWD/database
+
+wget https://gnomad-public-us-east-1.s3.amazonaws.com/release/2.1.1/liftover_grch38/vcf/exomes/gnomad.exomes.r2.1.1.sites.liftover_grch38.vcf.bgz -P $PWD/database/
+wget https://gnomad-public-us-east-1.s3.amazonaws.com/release/2.1.1/liftover_grch38/vcf/exomes/gnomad.exomes.r2.1.1.sites.liftover_grch38.vcf.bgz.tbi -P $PWD/database/
+
+wget https://gnomad-public-us-east-1.s3.amazonaws.com/release/3.0/vcf/genomes/gnomad.genomes.r3.0.sites.vcf.bgz -P $PWD/database/
+wget https://gnomad-public-us-east-1.s3.amazonaws.com/release/3.0/vcf/genomes/gnomad.genomes.r3.0.sites.vcf.bgz.tbi -P $PWD/database/
+```
+
+```
+# iravnet annotate
+iravnet annotate $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.tmp2 \
+  $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf \
+  --gnomad_exome $PWD/database/gnomad.exomes.r2.1.1.sites.liftover_grch38.vcf.bgz \
+  --gnomad_genome $PWD/database/gnomad.genomes.r3.0.sites.vcf.bgz \
+  --clinvar $PWD/database/clinvar_20200113.vcf.gz
+```
