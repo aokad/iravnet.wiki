@@ -169,12 +169,14 @@ iravnet annotate $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.tmp2 /
 
 bgzip -c $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf > $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.gz
 tabix -f -p vcf $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.gz
-bcftools filter -e "INFO/GNOMAD_GENOME[0] > 0.01 | INFO/GNOMAD_EXOME[0] > 0.01 | IR_MT / (SJ_WT + IR_MT) < 0.1 \
-  | IR_MT_MOH < 25" $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.gz > $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.vcf
+bcftools filter -e "INFO/GNOMAD_GENOME[0] > 0.01 | INFO/GNOMAD_EXOME[0] > 0.01 \
+  | IR_MT / (SJ_WT + IR_MT) < 0.1 | IR_MT_MOH < 25" $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.gz \
+  > $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.vcf
 
 # iravnet filt_bam
 iravnet filt_bam $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.vcf \
-  $PWD/bam/${SAMPLE}/${SAMPLE}.Aligned.sortedByCoord.out.bam $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.bam
+  $PWD/bam/${SAMPLE}/${SAMPLE}.Aligned.sortedByCoord.out.bam \
+  $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.bam
 
 # samtools index
 samtools index $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.bam
