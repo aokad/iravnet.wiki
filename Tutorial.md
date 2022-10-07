@@ -60,7 +60,7 @@ Use the following command to download ClinVar data files.
     file size: 24 MB
 
 ```
-mkdir -p $PWD/database
+mkdir $PWD/database
 wget https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/archive_2.0/2020/clinvar_20200113.vcf.gz -P $PWD/database/
 wget https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/archive_2.0/2020/clinvar_20200113.vcf.gz.tbi -P $PWD/database/
 ```
@@ -191,7 +191,7 @@ Use the following command to download gnomAD data files.
     file size: 236 GiB
 
 ```
-mkdir $PWD/database
+mkdir -p $PWD/database
 
 wget https://gnomad-public-us-east-1.s3.amazonaws.com/release/2.1.1/liftover_grch38/vcf/exomes/gnomad.exomes.r2.1.1.sites.liftover_grch38.vcf.bgz -P $PWD/database/
 wget https://gnomad-public-us-east-1.s3.amazonaws.com/release/2.1.1/liftover_grch38/vcf/exomes/gnomad.exomes.r2.1.1.sites.liftover_grch38.vcf.bgz.tbi -P $PWD/database/
