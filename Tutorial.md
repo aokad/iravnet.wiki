@@ -4,8 +4,8 @@
 
 ### System requirements
 
- - CPU: 6vCPUs
- - Memory: 36GByte RAM
+ - CPU: 4vCPUs
+ - Memory: 8GByte RAM
  - Free space: 500GByte
 
 ### Pull singularity images
@@ -27,12 +27,12 @@ Use the following command to download the reference.
     md5: 3ffbcfe2d05d43206f57f81ebb251dc9
     file size: 875.3 MB
 
- - star-2.7.5c_GRCh38.d1.vd1_gencode.v36.tgz
-    md5: acafb76bba5e3e80eb028dc05f002ffc
+ - star-2.7.5c_GRCh38.d1.vd1_gencode.v36.tgz  
+    md5: acafb76bba5e3e80eb028dc05f002ffc  
     file size: 25 GB
 
- - GRCh38.d1.vd1_GATK_indices.tar.gz
-    md5: f64be73587a7f376c0d8353f1636dca7
+ - GRCh38.d1.vd1_GATK_indices.tar.gz  
+    md5: f64be73587a7f376c0d8353f1636dca7  
     file size: 104 KB
 
 ```
@@ -55,8 +55,12 @@ rm $PWD/reference/GRCh38.d1.vd1_GATK_indices.tar.gz
 
 Use the following command to download gnomAD data files.
 
- - gnomad.exomes.r2.1.1.sites.liftover_grch38.vcf.bgz, 86 GiB, MD5: cff8d0cfed50adc9211d1feaed2d4ca7
- - gnomad.genomes.r3.0.sites.vcf.bgz, 236 GiB, MD5: f3501102192975da34b5d2c32f7c0791
+ - gnomad.exomes.r2.1.1.sites.liftover_grch38.vcf.bgz  
+    md5: cff8d0cfed50adc9211d1feaed2d4ca7  
+    file size: 86 GiB
+ - gnomad.genomes.r3.0.sites.vcf.bgz  
+    md5: f3501102192975da34b5d2c32f7c0791  
+    file size: 236 GiB
 
 ```
 mkdir $PWD/database
@@ -72,7 +76,9 @@ wget https://gnomad-public-us-east-1.s3.amazonaws.com/release/3.0/vcf/genomes/gn
 
 Use the following command to download ClinVar data files.
 
- - clinvar_20200113.vcf.gz, 24 MB, MD5: 4228564a483611e90a9df1a0bf557eca
+ - clinvar_20200113.vcf.gz  
+    md5: 4228564a483611e90a9df1a0bf557eca  
+    file size: 24 MB
 
 ```
 mkdir -p $PWD/database
@@ -107,7 +113,7 @@ SAMPLE=$1
   --genomeDir $PWD/reference/star-2.7.5c_GRCh38.d1.vd1_gencode.v36 \
   --readFilesIn $PWD/fastq/${SAMPLE}/${SAMPLE}_1.fastq $PWD/fastq/${SAMPLE}/${SAMPLE}_2.fastq \
   --outFileNamePrefix $PWD/bam/${SAMPLE}/${SAMPLE}. \
-  --runThreadN 6 --outSAMstrandField intronMotif --outSAMunmapped Within --alignMatesGapMax 500000 \
+  --runThreadN 4 --outSAMstrandField intronMotif --outSAMunmapped Within --alignMatesGapMax 500000 \
   --alignIntronMax 500000 --alignSJstitchMismatchNmax -1 -1 -1 -1 --outSJfilterDistToOtherSJmin 0 0 0 0 \
   --outSJfilterOverhangMin 12 12 12 12 --outSJfilterCountUniqueMin 1 1 1 1 --outSJfilterCountTotalMin 1 1 1 1 \
   --chimSegmentMin 12 --chimJunctionOverhangMin 12 --outSAMtype BAM Unsorted
@@ -115,7 +121,7 @@ SAMPLE=$1
 # samtools sort
 /usr/local/bin/samtools sort \
   -T $PWD/bam/${SAMPLE}/${SAMPLE}.Aligned.sortedByCoord.out \
-  -@ 6 -m 3G \
+  -@ 4 -m 3G \
   $PWD/bam/${SAMPLE}/${SAMPLE}.Aligned.out.bam \
   -O bam > $PWD/bam/${SAMPLE}/${SAMPLE}.Aligned.sortedByCoord.out.bam
 
@@ -125,7 +131,7 @@ SAMPLE=$1
 
 # Remove temporary files
 #rm -r $PWD/fastq/
-#rm $PWD/bam1/${SAMPLE}/${SAMPLE}.Aligned.out.bam
+rm $PWD/bam/${SAMPLE}/${SAMPLE}.Aligned.out.bam
 ```
 
 Next, alignment with STAR and sorting with samtools.
@@ -148,23 +154,27 @@ SAMPLE=$1
 mkdir -p $PWD/iravnet/${SAMPLE}
 
 # iravnet get
-iravnet get $PWD/bam/${SAMPLE}/${SAMPLE}.Aligned.sortedByCoord.out.bam $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.tmp1 $PWD/reference/GRCh38.d1.vd1.fa
+iravnet get $PWD/bam/${SAMPLE}/${SAMPLE}.Aligned.sortedByCoord.out.bam \
+  $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.tmp1 $PWD/reference/GRCh38.d1.vd1.fa
 
-bcftools norm $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.tmp1 -f $PWD/reference/GRCh38.d1.vd1.fa > $PWD/database/${SAMPLE}/${SAMPLE}.iravnet.vcf.tmp2
+bcftools norm $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.tmp1 \
+  -f $PWD/reference/GRCh38.d1.vd1.fa > $PWD/database/${SAMPLE}/${SAMPLE}.iravnet.vcf.tmp2
 
 # iravnet annotate
 iravnet annotate $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.tmp2 /
   $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf /
-  --gnomad_exome {GNOMAD_EXOME} /
-  --gnomad_genome {GNOMAD_GENOME} /
-  --clinvar {CLINVAR_DB}
+  --gnomad_exome $PWD/database/gnomad.exomes.r2.1.1.sites.liftover_grch38.vcf.bgz /
+  --gnomad_genome $PWD/database/gnomad.genomes.r3.0.sites.vcf.bgz /
+  --clinvar $PWD/database/clinvar_20200113.vcf.gz
 
 bgzip -c $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf > $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.gz
 tabix -f -p vcf $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.gz
-bcftools filter -e "INFO/GNOMAD_GENOME[0] > 0.01 | INFO/GNOMAD_EXOME[0] > 0.01 | IR_MT / (SJ_WT + IR_MT) < 0.1 | IR_MT_MOH < 25" $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.gz > $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.vcf
+bcftools filter -e "INFO/GNOMAD_GENOME[0] > 0.01 | INFO/GNOMAD_EXOME[0] > 0.01 | IR_MT / (SJ_WT + IR_MT) < 0.1 \
+  | IR_MT_MOH < 25" $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.vcf.gz > $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.vcf
 
 # iravnet filt_bam
-iravnet filt_bam $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.vcf {INPUT_BAM} $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.bam
+iravnet filt_bam $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.vcf \
+  $PWD/bam/${SAMPLE}/${SAMPLE}.Aligned.sortedByCoord.out.bam $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.bam
 
 # samtools index
 samtools index $PWD/iravnet/${SAMPLE}/${SAMPLE}.iravnet.filt.bam
