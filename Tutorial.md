@@ -133,7 +133,7 @@ SAMPLE=$1
 rm $PWD/bam/${SAMPLE}/${SAMPLE}.Aligned.out.bam
 ```
 
-Next, alignment with STAR and sorting with samtools.
+Next, run the script file created above.
 
 ```
 singularity exec $PWD/image/star_2.7.5c.sif bash $PWD/run_STAR.sh ERR188021
